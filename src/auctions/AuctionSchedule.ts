@@ -15,11 +15,11 @@ export function madridClock(now: Date): { day: string; hour: number; minute: num
 
 export function auctionWindow(now: Date): AuctionWindow | null {
   const { day, hour, minute } = madridClock(now);
-  const evening = (day === 'Thu' && hour >= 23) || (day === 'Sun' && hour >= 20);
+  const evening = (day === 'Thu' && hour >= 21) || (day === 'Sun' && hour >= 20);
   const morning = (day === 'Fri' || day === 'Mon') && hour < 12;
   if (!evening && !morning) return null;
   const action = day === 'Thu' || day === 'Fri' ? 'open' : 'close';
-  const startHour = action === 'open' ? 23 : 20;
+  const startHour = action === 'open' ? 21 : 20;
   // These windows never cross the Sunday DST transition (which is at 02:00/03:00).
   const midnight = now.getTime() - (hour * 60 + minute) * 60000
     - now.getUTCSeconds() * 1000 - now.getUTCMilliseconds();
@@ -29,7 +29,7 @@ export function auctionWindow(now: Date): AuctionWindow | null {
 }
 
 export function scheduledAction(cron: string, now: Date): 'open' | 'close' {
-  const action = cron === '7 23 * * 4' ? 'open'
+  const action = cron === '7 21 * * 4' ? 'open'
     : cron === '7 20 * * 0' ? 'close' : null;
   if (!action) throw new Error('Unknown auction schedule');
   const window = auctionWindow(now);

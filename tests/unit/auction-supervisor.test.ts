@@ -39,7 +39,7 @@ describe('Auction supervisor', () => {
     expect(result?.primaryWarning).not.toContain('No hace falta intervenir');
   });
   it('does not misreport the primary as missing during the initial grace period', async () => {
-    const options = setup('2026-10-29T22:37:00Z');
+    const options = setup('2026-10-29T20:37:00Z');
     options.hasSuccessfulRun.mockResolvedValue(false);
     const result = await superviseCycle(options);
     expect(result?.problems).toEqual([]);

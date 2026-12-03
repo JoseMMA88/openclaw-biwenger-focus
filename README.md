@@ -68,11 +68,11 @@ Copia `.env.example` a `.env` y ajusta:
 
 El workflow `Biwenger auction settings` prepara el estado que Biwenger aplicara a las 07:00 del dia siguiente:
 
-- Jueves alrededor de las 23:00, hora de Madrid: configura `auctions=true` y `auctionsFreePlayers=15`.
+- Jueves alrededor de las 21:00, hora de Madrid: configura `auctions=true` y `auctionsFreePlayers=15`.
 - Domingo alrededor de las 20:00, hora de Madrid: configura `auctions=false` y `auctionsFreePlayers=0`.
 - Ejecucion manual: permite elegir `open` o `close` desde GitHub Actions.
 
-El cron principal usa `timezone: Europe/Madrid`: jueves a las 23:07 para abrir y domingo a las 20:07 para cerrar, con cambio de hora automatico. La accion se obtiene del cron de origen, no de la hora a la que GitHub termine iniciando el job. Si una ejecucion programada llega fuera de su ventana anterior a las 07:00, falla y requiere revision manual. Las ejecuciones manuales `open` y `close` son explicitas y permiten actuar fuera de esa ventana.
+El cron principal usa `timezone: Europe/Madrid`: jueves a las 21:07 para abrir y domingo a las 20:07 para cerrar, con cambio de hora automatico. La accion se obtiene del cron de origen, no de la hora a la que GitHub termine iniciando el job. Si una ejecucion programada llega fuera de su ventana anterior a las 07:00, falla y requiere revision manual. Las ejecuciones manuales `open` y `close` son explicitas y permiten actuar fuera de esa ventana.
 
 Antes de escribir consulta la liga, no envia cambios si `auctions` y `auctionsFreePlayers` ya tienen los valores deseados y vuelve a consultar despues para verificar ambos. El job falla si detecta que Biwenger ha modificado cualquier otro ajuste, incluidas las clausulas. Las peticiones tienen un timeout de 15 segundos que incluye la lectura del cuerpo. Las lecturas y el login hacen como maximo tres intentos para errores de red, HTTP 408, 429 y 5xx, con espera y `Retry-After` limitado a 30 segundos. No se reintentan automaticamente errores de credenciales o permisos.
 
@@ -85,7 +85,7 @@ Las peticiones no incluyen `X-Version`. Se ha comprobado con autenticacion que B
 El segundo workflow `Biwenger auction supervisor` se programa cada hora al minuto 37 UTC. Calcula su ventana usando Madrid en el momento real de ejecucion:
 
 - Comprueba siempre que el workflow principal este activo. Si esta desactivado, avisa y no modifica la liga, respetando una posible parada del administrador. El principal comprueba a su vez que el supervisor este activo.
-- Desde el jueves a las 23:00 hasta el viernes antes de las 07:00, comprueba y repara la apertura; desde el domingo a las 20:00 hasta el lunes antes de las 07:00, comprueba y repara el cierre.
+- Desde el jueves a las 21:00 hasta el viernes antes de las 07:00, comprueba y repara la apertura; desde el domingo a las 20:00 hasta el lunes antes de las 07:00, comprueba y repara el cierre.
 - Tras 90 minutos de margen desde el inicio de la ventana, avisa si no consta una ejecucion correcta del workflow principal. Si las comprobaciones de Biwenger son correctas, la incidencia indica que no hace falta intervenir en la liga y el job del supervisor termina correctamente con un aviso. Si detecta un problema de configuracion o de mercado, indica que requiere revision y el job falla.
 - De las 07:00 a las 12:00 del viernes y lunes, solo lee: comprueba ajustes y consulta `/market`. Al abrir exige confirmar nuevas subastas de jugadores libres del ciclo; al cerrar detecta nuevas subastas de libres sin considerar un fallo que sigan terminando subastas antiguas. Fechas ausentes o formatos desconocidos generan una incidencia; no se interpretan como mercado vacio o correcto.
 - Fuera de esas ventanas no modifica ni consulta la liga; solo comprueba disponibilidad del workflow principal. Un lanzamiento manual del supervisor permite ademas diagnostico de solo lectura fuera de las ventanas.
